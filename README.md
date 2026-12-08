@@ -29,7 +29,7 @@ The core promise is the one that matters in this domain: **a slot is never sold 
 | Frontend | Vue 3 + Inertia + Tailwind (Breeze scaffolding) |
 | Auth | Session auth for the app, Sanctum tokens for the API |
 | Database | SQLite by default; MySQL/PostgreSQL compatible |
-| Tests | PHPUnit, 68 tests / 169 assertions |
+| Tests | PHPUnit, 76 tests / 205 assertions |
 
 ## Architecture
 
