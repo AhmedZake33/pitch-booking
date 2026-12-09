@@ -105,12 +105,42 @@ final class PaymobSignature
     }
 
     /**
+     * Paymob documents the order id of the flat redirect as `order_id`, but the
+     * redirect it actually sends carries `order`. Both hold the same value, so
+     * either key satisfies the field.
+     *
+     * @var array<string, list<string>>
+     */
+    private const FIELD_ALIASES = [
+        'order_id' => ['order_id', 'order'],
+        // PHP turns the dots in query-string keys into underscores before the
+        // request reaches us, so a real redirect carries `source_data_pan`.
+        'source_data.pan' => ['source_data.pan', 'source_data_pan'],
+        'source_data.sub_type' => ['source_data.sub_type', 'source_data_sub_type'],
+        'source_data.type' => ['source_data.type', 'source_data_type'],
+    ];
+
+    /**
      * Resolve a field, tolerating the flat query-parameter shape where the key
      * itself contains a dot (`source_data.pan`).
      *
      * @param  array<string, mixed>  $data
      */
     private static function value(array $data, string $path): mixed
+    {
+        foreach (array_unique([$path, ...(self::FIELD_ALIASES[$path] ?? [])]) as $candidate) {
+            $found = self::lookup($data, $candidate);
+
+            if ($found !== null) {
+                return $found;
+            }
+        }
+
+        return null;
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private static function lookup(array $data, string $path): mixed
     {
         if (array_key_exists($path, $data)) {
             return $data[$path];

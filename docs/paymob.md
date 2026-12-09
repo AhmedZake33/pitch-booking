@@ -30,7 +30,15 @@ nobody pays. No pay button is rendered and no request leaves the server.
    `order.merchant_order_id` maps back to the booking, and
    `PaymentService::record()` writes the payment and confirms the booking.
 5. The return page shows the booking as it stands in the database. The query
-   string Paymob appends is not authenticated, so it is ignored.
+   string Paymob appends is only believed after its HMAC checks out, and then it
+   goes through the same reconciler as the webhook: that covers a laptop or a
+   tunnel Paymob cannot reach, where the callback never arrives. An unsigned or
+   tampered query string changes nothing.
+
+Two real-world details the docs get wrong, both handled in `PaymobSignature`:
+the redirect sends the order id as `order` (the docs say `order_id`), and PHP
+rewrites the dots in `source_data.pan` to underscores before the request reaches
+the app.
 
 A payment that lands after the hold expired is still recorded, so it can be
 refunded or reconciled, but it never re-confirms the booking or takes the slot

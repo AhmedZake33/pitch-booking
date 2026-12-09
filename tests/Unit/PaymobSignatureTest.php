@@ -131,6 +131,34 @@ class PaymobSignatureTest extends TestCase
         $this->assertTrue(PaymobSignature::verify($query, PaymobSignature::RESPONSE_FIELDS, 'hmac-secret', $hmac));
     }
 
+    public function test_the_response_order_id_may_arrive_as_order(): void
+    {
+        // Paymob documents `order_id` for the flat redirect but sends `order`;
+        // both must sign the same string, or every real return is rejected.
+        $withOrderId = ['amount_cents' => '30000', 'order_id' => '674020051', 'success' => 'true'];
+        $withOrder = ['amount_cents' => '30000', 'order' => '674020051', 'success' => 'true'];
+
+        $fields = ['amount_cents', 'order_id', 'success'];
+
+        $this->assertSame('30000674020051true', PaymobSignature::payload($withOrderId, $fields));
+        $this->assertSame(
+            PaymobSignature::payload($withOrderId, $fields),
+            PaymobSignature::payload($withOrder, $fields),
+        );
+    }
+
+    public function test_dotted_keys_survive_php_mangling_them_to_underscores(): void
+    {
+        // PHP rewrites `source_data.pan` to `source_data_pan` while parsing a
+        // query string, and the signature has to see the same value either way.
+        $dotted = ['source_data.pan' => '2346', 'source_data.type' => 'card'];
+        $mangled = ['source_data_pan' => '2346', 'source_data_type' => 'card'];
+        $fields = ['source_data.pan', 'source_data.type'];
+
+        $this->assertSame('2346card', PaymobSignature::payload($dotted, $fields));
+        $this->assertSame('2346card', PaymobSignature::payload($mangled, $fields));
+    }
+
     public function test_long_ids_are_signed_without_scientific_notation(): void
     {
         // A JSON number above PHP_INT_MAX, or any number on 32-bit PHP, lands
