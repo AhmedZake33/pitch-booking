@@ -315,6 +315,5 @@ return [
     ],
     'footer' => [
         'tagline' => 'حجز ملاعب الكورة بالساعة.',
-        'built_with' => 'Laravel · Vue · Inertia',
     ],
 ];

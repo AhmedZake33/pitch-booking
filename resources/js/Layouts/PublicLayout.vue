@@ -99,7 +99,6 @@ const user = computed(() => page.props.auth?.user ?? null);
                     <ApplicationLogo class="h-5 w-5 text-pitch-800" />
                     <span>{{ t('brand') }} · {{ t('footer.tagline') }}</span>
                 </p>
-                <p class="num">{{ t('footer.built_with') }}</p>
             </div>
         </footer>
     </div>

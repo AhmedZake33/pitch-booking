@@ -43,7 +43,6 @@ const { t } = useI18n();
                 </ul>
             </div>
 
-            <p class="text-xs text-pitch-300">{{ t('footer.built_with') }}</p>
         </aside>
 
         <div class="flex flex-1 flex-col">

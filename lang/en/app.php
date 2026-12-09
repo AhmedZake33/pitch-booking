@@ -315,6 +315,5 @@ return [
     ],
     'footer' => [
         'tagline' => 'Football pitch booking, by the hour.',
-        'built_with' => 'Laravel · Vue · Inertia',
     ],
 ];
