@@ -6,6 +6,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { useI18n } from '@/i18n';
 
 defineProps({
     canResetPassword: {
@@ -15,6 +16,8 @@ defineProps({
         type: String,
     },
 });
+
+const { t } = useI18n();
 
 const form = useForm({
     email: '',
@@ -31,15 +34,18 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="Log in" />
+        <Head :title="t('auth.login_title')" />
 
-        <div v-if="status" class="mb-4 text-sm font-medium text-green-600">
+        <h1 class="text-xl font-bold text-slate-900">{{ t('auth.login_title') }}</h1>
+        <p class="muted mt-1">{{ t('auth.login_subtitle') }}</p>
+
+        <div v-if="status" class="mt-4 rounded-lg bg-pitch-50 px-3 py-2 text-sm font-medium text-pitch-800">
             {{ status }}
         </div>
 
-        <form @submit.prevent="submit">
+        <form class="mt-6 space-y-4" @submit.prevent="submit">
             <div>
-                <InputLabel for="email" value="Email" />
+                <InputLabel for="email" :value="t('auth.email')" />
 
                 <TextInput
                     id="email"
@@ -54,8 +60,8 @@ const submit = () => {
                 <InputError class="mt-2" :message="form.errors.email" />
             </div>
 
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
+            <div>
+                <InputLabel for="password" :value="t('auth.password')" />
 
                 <TextInput
                     id="password"
@@ -69,32 +75,31 @@ const submit = () => {
                 <InputError class="mt-2" :message="form.errors.password" />
             </div>
 
-            <div class="mt-4 block">
-                <label class="flex items-center">
+            <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2">
                     <Checkbox name="remember" v-model:checked="form.remember" />
-                    <span class="ms-2 text-sm text-gray-600"
-                        >Remember me</span
-                    >
+                    <span class="text-sm text-slate-600">{{ t('auth.remember') }}</span>
                 </label>
-            </div>
 
-            <div class="mt-4 flex items-center justify-end">
                 <Link
                     v-if="canResetPassword"
                     :href="route('password.request')"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                    class="text-sm font-medium text-pitch-700 hover:text-pitch-900 hover:underline"
                 >
-                    Forgot your password?
+                    {{ t('auth.forgot') }}
                 </Link>
-
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Log in
-                </PrimaryButton>
             </div>
+
+            <PrimaryButton class="w-full" :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
+                {{ t('auth.login') }}
+            </PrimaryButton>
         </form>
+
+        <p class="mt-6 text-center text-sm text-slate-500">
+            {{ t('auth.no_account') }}
+            <Link :href="route('register')" class="font-semibold text-pitch-700 hover:underline">
+                {{ t('auth.register') }}
+            </Link>
+        </p>
     </GuestLayout>
 </template>

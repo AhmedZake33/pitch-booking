@@ -2,6 +2,9 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import InputError from '@/Components/InputError.vue';
+import { useI18n } from '@/i18n';
+
+const { t } = useI18n();
 
 const form = useForm({
     name: '',
@@ -17,6 +20,9 @@ const form = useForm({
     slot_minutes: 60,
 });
 
+const surfaces = ['artificial_grass', 'natural_grass', 'futsal_court', 'concrete'];
+const slotLengths = [30, 60, 90, 120];
+
 function submit() {
     form.post(route('owner.pitches.store'));
 }
@@ -24,94 +30,145 @@ function submit() {
 
 <template>
     <AuthenticatedLayout>
-        <Head title="New pitch" />
+        <Head :title="t('owner.create_title')" />
 
         <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">New pitch</h2>
+            <div>
+                <p class="eyebrow">{{ t('brand') }}</p>
+                <h2 class="page-title mt-1">{{ t('owner.create_title') }}</h2>
+            </div>
         </template>
 
-        <div class="py-8">
-            <form class="mx-auto max-w-3xl space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:px-8" @submit.prevent="submit">
-                <div>
-                    <label class="block text-sm font-medium text-slate-700">Name</label>
-                    <input v-model="form.name" type="text" class="mt-1 w-full rounded-md border-slate-300 shadow-sm" />
-                    <InputError :message="form.errors.name" />
-                </div>
+        <form class="mx-auto max-w-3xl space-y-5" @submit.prevent="submit">
+            <section class="card card-pad">
+                <h3 class="section-title">{{ t('owner.section_basics') }}</h3>
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="mt-4 space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700">City</label>
-                        <input v-model="form.city" type="text" class="mt-1 w-full rounded-md border-slate-300 shadow-sm" />
+                        <label class="label" for="name">{{ t('owner.fields.name') }}</label>
+                        <input
+                            id="name"
+                            v-model="form.name"
+                            type="text"
+                            class="field"
+                            :placeholder="t('owner.fields.name_placeholder')"
+                        />
+                        <InputError :message="form.errors.name" />
+                    </div>
+
+                    <div>
+                        <label class="label" for="description">{{ t('owner.fields.description') }}</label>
+                        <textarea
+                            id="description"
+                            v-model="form.description"
+                            rows="3"
+                            class="field"
+                            :placeholder="t('owner.fields.description_placeholder')"
+                        />
+                        <InputError :message="form.errors.description" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card-pad">
+                <h3 class="section-title">{{ t('owner.section_location') }}</h3>
+
+                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="label" for="city">{{ t('owner.fields.city') }}</label>
+                        <input
+                            id="city"
+                            v-model="form.city"
+                            type="text"
+                            class="field"
+                            :placeholder="t('owner.fields.city_placeholder')"
+                        />
                         <InputError :message="form.errors.city" />
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700">Address</label>
-                        <input v-model="form.address" type="text" class="mt-1 w-full rounded-md border-slate-300 shadow-sm" />
+                        <label class="label" for="address">{{ t('owner.fields.address') }}</label>
+                        <input
+                            id="address"
+                            v-model="form.address"
+                            type="text"
+                            class="field"
+                            :placeholder="t('owner.fields.address_placeholder')"
+                        />
                         <InputError :message="form.errors.address" />
                     </div>
                 </div>
+            </section>
 
-                <div class="grid gap-4 sm:grid-cols-3">
+            <section class="card card-pad">
+                <h3 class="section-title">{{ t('owner.section_play') }}</h3>
+
+                <div class="mt-4 grid gap-4 sm:grid-cols-3">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700">Surface</label>
-                        <select v-model="form.surface" class="mt-1 w-full rounded-md border-slate-300 shadow-sm">
-                            <option value="artificial_grass">Artificial grass</option>
-                            <option value="natural_grass">Natural grass</option>
-                            <option value="futsal_court">Futsal court</option>
-                            <option value="concrete">Concrete</option>
+                        <label class="label" for="surface">{{ t('owner.fields.surface') }}</label>
+                        <select id="surface" v-model="form.surface" class="field">
+                            <option v-for="surface in surfaces" :key="surface" :value="surface">
+                                {{ t(`surface.${surface}`) }}
+                            </option>
                         </select>
                         <InputError :message="form.errors.surface" />
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700">Capacity</label>
-                        <input v-model.number="form.capacity" type="number" min="2" max="30" class="mt-1 w-full rounded-md border-slate-300 shadow-sm" />
+                        <label class="label" for="capacity">{{ t('owner.fields.capacity') }}</label>
+                        <input id="capacity" v-model.number="form.capacity" type="number" min="2" max="30" class="field num" />
                         <InputError :message="form.errors.capacity" />
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700">Price per hour (piastres)</label>
-                        <input v-model.number="form.price_per_hour_cents" type="number" min="1000" step="500" class="mt-1 w-full rounded-md border-slate-300 shadow-sm" />
+                        <label class="label" for="price">{{ t('owner.fields.price_per_hour') }}</label>
+                        <input
+                            id="price"
+                            v-model.number="form.price_per_hour_cents"
+                            type="number"
+                            min="1000"
+                            step="500"
+                            class="field num"
+                        />
+                        <p class="hint">{{ t('owner.fields.price_hint') }}</p>
                         <InputError :message="form.errors.price_per_hour_cents" />
                     </div>
                 </div>
+            </section>
 
-                <div class="grid gap-4 sm:grid-cols-3">
+            <section class="card card-pad">
+                <h3 class="section-title">{{ t('owner.section_hours') }}</h3>
+
+                <div class="mt-4 grid gap-4 sm:grid-cols-3">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700">Opens at</label>
-                        <input v-model="form.opens_at" type="time" class="mt-1 w-full rounded-md border-slate-300 shadow-sm" />
+                        <label class="label" for="opens_at">{{ t('owner.fields.opens_at') }}</label>
+                        <input id="opens_at" v-model="form.opens_at" type="time" class="field num" />
                         <InputError :message="form.errors.opens_at" />
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700">Closes at</label>
-                        <input v-model="form.closes_at" type="time" class="mt-1 w-full rounded-md border-slate-300 shadow-sm" />
+                        <label class="label" for="closes_at">{{ t('owner.fields.closes_at') }}</label>
+                        <input id="closes_at" v-model="form.closes_at" type="time" class="field num" />
                         <InputError :message="form.errors.closes_at" />
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700">Slot length</label>
-                        <select v-model.number="form.slot_minutes" class="mt-1 w-full rounded-md border-slate-300 shadow-sm">
-                            <option :value="30">30 min</option>
-                            <option :value="60">60 min</option>
-                            <option :value="90">90 min</option>
-                            <option :value="120">120 min</option>
+                        <label class="label" for="slot_minutes">{{ t('owner.fields.slot_length') }}</label>
+                        <select id="slot_minutes" v-model.number="form.slot_minutes" class="field">
+                            <option v-for="minutes in slotLengths" :key="minutes" :value="minutes">
+                                {{ t('owner.fields.slot_minutes', { count: minutes }) }}
+                            </option>
                         </select>
                         <InputError :message="form.errors.slot_minutes" />
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-slate-700">Description</label>
-                    <textarea v-model="form.description" rows="3" class="mt-1 w-full rounded-md border-slate-300 shadow-sm" />
-                    <InputError :message="form.errors.description" />
-                </div>
+                <p class="hint mt-4">{{ t('owner.generated_note') }}</p>
+            </section>
 
-                <div class="flex items-center gap-3">
-                    <button type="submit" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700" :disabled="form.processing">
-                        Create pitch
-                    </button>
-                    <Link :href="route('owner.dashboard')" class="text-sm text-slate-600 hover:text-slate-900">Cancel</Link>
-                </div>
-
-                <p class="text-xs text-slate-500">A 14-day slot grid is generated automatically from the opening hours.</p>
-            </form>
-        </div>
+            <div class="flex items-center gap-3">
+                <button type="submit" class="btn btn-primary" :disabled="form.processing">
+                    {{ t('owner.create') }}
+                </button>
+                <Link :href="route('owner.dashboard')" class="btn btn-ghost">
+                    {{ t('common.cancel') }}
+                </Link>
+            </div>
+        </form>
     </AuthenticatedLayout>
 </template>

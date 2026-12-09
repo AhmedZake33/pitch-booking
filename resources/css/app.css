@@ -1,3 +1,245 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ------------------------------------------------------------------
+   Pitch Booking design system
+   Two themes in one stylesheet: the Latin layout reads left to right,
+   the Arabic one reads right to left. Everything below uses logical
+   properties (start/end, ms/me, ps/pe) plus a handful of [dir='rtl']
+   overrides for things CSS cannot mirror on its own (letter-spacing on
+   uppercase labels, directional icons, isolated numbers).
+   ------------------------------------------------------------------ */
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-mist font-sans text-slate-700 antialiased;
+        font-feature-settings: 'cv11', 'ss01';
+    }
+
+    /* Arabic sets a slightly taller line and a touch more weight to stay
+       legible at UI sizes; Cairo is lighter than Figtree at the same weight. */
+    [dir='rtl'] body {
+        line-height: 1.75;
+        letter-spacing: 0;
+    }
+
+    ::selection {
+        @apply bg-turf-300 text-pitch-950;
+    }
+
+    :focus-visible {
+        @apply outline-none ring-2 ring-pitch-500 ring-offset-2 ring-offset-white;
+    }
+
+    /* Digits stay isolated from the surrounding direction, so "16:00 – 17:00"
+       and "EGP 300.00" never get reordered inside an Arabic sentence. */
+    .num,
+    time,
+    .font-mono {
+        direction: ltr;
+        unicode-bidi: isolate;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@layer components {
+    /* Surfaces -------------------------------------------------------- */
+    .card {
+        @apply rounded-2xl border border-slate-200/80 bg-white shadow-card;
+    }
+
+    .card-pad {
+        @apply p-5 sm:p-6;
+    }
+
+    .card-hover {
+        @apply transition duration-200 hover:-translate-y-0.5 hover:border-pitch-300 hover:shadow-lift;
+    }
+
+    .panel-dark {
+        @apply relative overflow-hidden rounded-3xl bg-pitch-900 text-pitch-50;
+    }
+
+    /* The faint touchline pattern used on the hero and the auth panel. */
+    .pitch-lines {
+        background-image:
+            radial-gradient(circle at 50% 0%, rgba(163, 230, 53, 0.16), transparent 60%),
+            repeating-linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0.06) 0 1px,
+                transparent 1px 64px
+            );
+    }
+
+    /* Typography ------------------------------------------------------ */
+    .eyebrow {
+        @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500;
+    }
+
+    [dir='rtl'] .eyebrow {
+        letter-spacing: 0;
+        text-transform: none;
+        @apply text-xs;
+    }
+
+    .page-title {
+        @apply text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl;
+    }
+
+    [dir='rtl'] .page-title {
+        letter-spacing: 0;
+        @apply leading-snug;
+    }
+
+    .section-title {
+        @apply text-base font-semibold text-slate-900;
+    }
+
+    .muted {
+        @apply text-sm text-slate-500;
+    }
+
+    /* Buttons --------------------------------------------------------- */
+    .btn {
+        @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-primary {
+        @apply bg-pitch-800 text-white shadow-sm hover:bg-pitch-700 active:bg-pitch-900 focus-visible:ring-pitch-600;
+    }
+
+    .btn-accent {
+        @apply bg-turf-400 text-pitch-950 hover:bg-turf-300 active:bg-turf-500 focus-visible:ring-turf-500;
+    }
+
+    .btn-secondary {
+        @apply border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-slate-400;
+    }
+
+    .btn-ghost {
+        @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-300;
+    }
+
+    .btn-danger {
+        @apply border border-red-200 bg-white text-red-700 hover:bg-red-50 focus-visible:ring-red-400;
+    }
+
+    .btn-sm {
+        @apply rounded-lg px-3 py-1.5 text-xs;
+    }
+
+    .link {
+        @apply font-medium text-pitch-700 underline decoration-pitch-300 underline-offset-2 hover:text-pitch-900 hover:decoration-pitch-500;
+    }
+
+    /* Forms ----------------------------------------------------------- */
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-slate-700;
+    }
+
+    .field {
+        @apply block w-full rounded-xl border-slate-300 bg-white text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-pitch-500 focus:ring-pitch-500;
+    }
+
+    [dir='rtl'] .field {
+        @apply text-base;
+    }
+
+    .hint {
+        @apply mt-1.5 text-xs text-slate-500;
+    }
+
+    /* Data display ---------------------------------------------------- */
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
+    }
+
+    .badge-live {
+        @apply bg-pitch-100 text-pitch-800;
+    }
+
+    .badge-muted {
+        @apply bg-slate-100 text-slate-600;
+    }
+
+    .badge-warn {
+        @apply bg-amber-100 text-amber-800;
+    }
+
+    .badge-danger {
+        @apply bg-red-100 text-red-700;
+    }
+
+    .badge-accent {
+        @apply bg-turf-100 text-pitch-800;
+    }
+
+    .chip {
+        @apply inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700;
+    }
+
+    .stat {
+        @apply card card-pad;
+    }
+
+    .stat-label {
+        @apply eyebrow;
+    }
+
+    .stat-value {
+        @apply mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums;
+    }
+
+    [dir='rtl'] .stat-value {
+        letter-spacing: 0;
+    }
+
+    .table-head {
+        @apply bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500;
+    }
+
+    [dir='rtl'] .table-head {
+        letter-spacing: 0;
+        text-transform: none;
+        @apply text-xs;
+    }
+
+    .table-row {
+        @apply border-t border-slate-100 transition-colors hover:bg-pitch-50/40;
+    }
+
+    /* Directional helpers --------------------------------------------- */
+    /* Arrows point "forward"; forward is leftwards in Arabic. */
+    [dir='rtl'] .flip-icon {
+        transform: scaleX(-1);
+    }
+
+    /* A slot button: one hour of the pitch. */
+    .slot {
+        @apply relative rounded-xl border px-3 py-3 text-start text-sm transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pitch-500 focus-visible:ring-offset-2;
+    }
+
+    .slot-free {
+        @apply border-slate-200 bg-white text-slate-900 hover:-translate-y-0.5 hover:border-pitch-400 hover:shadow-card;
+    }
+
+    .slot-taken {
+        @apply cursor-not-allowed border-transparent bg-slate-100 text-slate-400;
+    }
+
+    .slot-picked {
+        @apply border-pitch-800 bg-pitch-800 text-white shadow-lift hover:bg-pitch-700;
+    }
+}
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+}

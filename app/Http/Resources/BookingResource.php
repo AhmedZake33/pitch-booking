@@ -37,6 +37,8 @@ class BookingResource extends JsonResource
                 'id' => $payment->id,
                 'provider' => $payment->provider,
                 'status' => $payment->status->value,
+                'amount_cents' => $payment->amount_cents,
+                'currency' => $payment->currency,
                 'amount' => Money::format($payment->amount_cents, $payment->currency),
                 'paid_at' => $payment->paid_at?->toIso8601String(),
             ])),

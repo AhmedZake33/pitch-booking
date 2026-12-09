@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { useI18n } from '@/i18n';
 
 const props = defineProps({
     status: {
@@ -10,52 +11,41 @@ const props = defineProps({
     },
 });
 
+const { t } = useI18n();
+
 const form = useForm({});
 
 const submit = () => {
     form.post(route('verification.send'));
 };
 
-const verificationLinkSent = computed(
-    () => props.status === 'verification-link-sent',
-);
+const verificationLinkSent = computed(() => props.status === 'verification-link-sent');
 </script>
 
 <template>
     <GuestLayout>
-        <Head title="Email Verification" />
+        <Head :title="t('auth.verify_title')" />
 
-        <div class="mb-4 text-sm text-gray-600">
-            Thanks for signing up! Before getting started, could you verify your
-            email address by clicking on the link we just emailed to you? If you
-            didn't receive the email, we will gladly send you another.
+        <h1 class="text-xl font-bold text-slate-900">{{ t('auth.verify_title') }}</h1>
+        <p class="muted mt-1">{{ t('auth.verify_body') }}</p>
+
+        <div v-if="verificationLinkSent" class="mt-4 rounded-lg bg-pitch-50 px-3 py-2 text-sm font-medium text-pitch-800">
+            {{ t('auth.verified_sent') }}
         </div>
 
-        <div
-            class="mb-4 text-sm font-medium text-green-600"
-            v-if="verificationLinkSent"
-        >
-            A new verification link has been sent to the email address you
-            provided during registration.
-        </div>
+        <form class="mt-6 space-y-4" @submit.prevent="submit">
+            <PrimaryButton class="w-full" :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
+                {{ t('auth.resend') }}
+            </PrimaryButton>
 
-        <form @submit.prevent="submit">
-            <div class="mt-4 flex items-center justify-between">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Resend Verification Email
-                </PrimaryButton>
-
-                <Link
-                    :href="route('logout')"
-                    method="post"
-                    as="button"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >Log Out</Link
-                >
-            </div>
+            <Link
+                :href="route('logout')"
+                method="post"
+                as="button"
+                class="block w-full text-center text-sm font-medium text-slate-500 hover:text-slate-800 hover:underline"
+            >
+                {{ t('nav.logout') }}
+            </Link>
         </form>
     </GuestLayout>
 </template>

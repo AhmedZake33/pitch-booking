@@ -38,6 +38,9 @@ class PitchController extends Controller
             return $pitch;
         });
 
-        return to_route('owner.dashboard')->with('success', "{$pitch->name} is live with a 14-day slot grid.");
+        return to_route('owner.dashboard')->with(
+            'success',
+            __('app.flash.pitch_created', ['name' => $pitch->name]),
+        );
     }
 }

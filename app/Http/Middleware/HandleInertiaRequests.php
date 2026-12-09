@@ -25,6 +25,10 @@ class HandleInertiaRequests extends Middleware
     /**
      * Define the props that are shared by default.
      *
+     * `translations` carries the whole lang/{locale}/app.php tree, so every
+     * page can translate without an extra request; `direction` keeps the Vue
+     * side in step with the dir attribute the Blade layout renders.
+     *
      * @return array<string, mixed>
      */
     public function share(Request $request): array
@@ -34,6 +38,13 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'locale' => fn () => app()->getLocale(),
+            'direction' => fn () => app()->getLocale() === 'ar' ? 'rtl' : 'ltr',
+            'translations' => function (): array {
+                $messages = trans('app');
+
+                return is_array($messages) ? $messages : [];
+            },
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
             ],

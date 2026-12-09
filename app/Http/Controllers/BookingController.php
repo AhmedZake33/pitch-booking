@@ -39,7 +39,10 @@ class BookingController extends Controller
             notes: $request->string('notes')->toString() ?: null,
         );
 
-        return to_route('bookings.index')->with('success', "Booked. Your reference is {$booking->reference}.");
+        return to_route('bookings.index')->with(
+            'success',
+            __('app.flash.booked', ['reference' => $booking->reference]),
+        );
     }
 
     public function destroy(Request $request, Booking $booking, BookingService $bookings): RedirectResponse
@@ -48,6 +51,9 @@ class BookingController extends Controller
 
         $bookings->cancel($booking);
 
-        return back()->with('success', "Booking {$booking->reference} cancelled and the slot is free again.");
+        return back()->with(
+            'success',
+            __('app.flash.cancelled', ['reference' => $booking->reference]),
+        );
     }
 }

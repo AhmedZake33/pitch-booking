@@ -2,10 +2,17 @@
 
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Owner;
 use App\Http\Controllers\PitchController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+
+// Interface language: English (en) or Arabic (ar). Sets the session and returns
+// to the page the visitor was on.
+Route::post('/language/{locale}', LocaleController::class)
+    ->whereIn('locale', ['en', 'ar'])
+    ->name('language.update');
 
 Route::get('/', [PitchController::class, 'index'])->name('home');
 Route::get('/pitches/{pitch}', [PitchController::class, 'show'])->name('pitches.show');
