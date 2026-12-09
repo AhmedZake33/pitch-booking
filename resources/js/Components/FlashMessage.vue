@@ -4,7 +4,7 @@ import { usePage } from '@inertiajs/vue3';
 
 const page = usePage();
 const success = computed(() => page.props.flash?.success ?? null);
-const error = computed(() => page.props.errors?.slots ?? null);
+const error = computed(() => page.props.flash?.error ?? page.props.errors?.slots ?? null);
 </script>
 
 <template>

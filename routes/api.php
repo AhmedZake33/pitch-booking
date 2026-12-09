@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AvailabilityController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\OwnerStatsController;
 use App\Http\Controllers\Api\PaymentWebhookController;
+use App\Http\Controllers\Api\PaymobWebhookController;
 use App\Http\Controllers\Api\PitchController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,7 @@ Route::get('/pitches/{pitch}', [PitchController::class, 'show'])->name('api.pitc
 Route::get('/pitches/{pitch}/availability', AvailabilityController::class)->name('api.pitches.availability');
 
 Route::post('/payments/webhook', PaymentWebhookController::class)->name('api.payments.webhook');
+Route::post('/payments/paymob/webhook', PaymobWebhookController::class)->name('api.payments.paymob.webhook');
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/bookings', [BookingController::class, 'index'])->name('api.bookings.index');

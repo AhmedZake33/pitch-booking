@@ -3,10 +3,12 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import FlashMessage from '@/Components/FlashMessage.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
+import HoldCountdown from '@/Components/HoldCountdown.vue';
 import { useI18n } from '@/i18n';
 
 defineProps({
     bookings: { type: Object, required: true },
+    onlinePayment: { type: Boolean, default: false },
 });
 
 const { t, money, date } = useI18n();
@@ -88,14 +90,30 @@ function cancel(booking) {
                         <span v-else>{{ t('booking.no_payment') }}</span>
                     </p>
 
-                    <button
-                        v-if="['pending', 'confirmed'].includes(booking.status)"
-                        type="button"
-                        class="btn btn-danger btn-sm"
-                        @click="cancel(booking)"
-                    >
-                        {{ t('booking.cancel') }}
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <HoldCountdown
+                            v-if="booking.status === 'pending' && onlinePayment"
+                            v-slot="{ label, active }"
+                            :expires-at="booking.expires_at"
+                        >
+                            <template v-if="active">
+                                <span class="chip num">{{ t('booking.hold_left', { time: label }) }}</span>
+                                <a :href="route('bookings.pay', booking.reference)" class="btn btn-primary btn-sm">
+                                    {{ t('booking.pay') }}
+                                </a>
+                            </template>
+                            <span v-else class="chip">{{ t('booking.hold_expired') }}</span>
+                        </HoldCountdown>
+
+                        <button
+                            v-if="['pending', 'confirmed'].includes(booking.status)"
+                            type="button"
+                            class="btn btn-danger btn-sm"
+                            @click="cancel(booking)"
+                        >
+                            {{ t('booking.cancel') }}
+                        </button>
+                    </div>
                 </div>
             </article>
         </div>

@@ -24,4 +24,10 @@ class BookingPolicy
     {
         return $this->view($user, $booking);
     }
+
+    /** Paying is the same audience as viewing; the booking state is checked in the controller. */
+    public function pay(User $user, Booking $booking): bool
+    {
+        return $this->view($user, $booking);
+    }
 }

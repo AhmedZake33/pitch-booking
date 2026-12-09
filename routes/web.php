@@ -4,6 +4,8 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Owner;
+use App\Http\Controllers\Payments\PaymobCheckoutController;
+use App\Http\Controllers\Payments\PaymobReturnController;
 use App\Http\Controllers\PitchController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +25,11 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::delete('/bookings/{booking:reference}', [BookingController::class, 'destroy'])->name('bookings.cancel');
+
+    // Paymob: start a payment for a held booking, and the page Paymob sends the
+    // player back to. Both read the booking from our database, never the query.
+    Route::get('/bookings/{booking:reference}/pay', PaymobCheckoutController::class)->name('bookings.pay');
+    Route::get('/payments/paymob/return/{booking:reference}', PaymobReturnController::class)->name('payments.paymob.return');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
