@@ -1,12 +1,16 @@
-import { computed } from 'vue';
+import { computed, reactive } from 'vue';
+import axios from 'axios';
 import { usePage } from '@inertiajs/vue3';
 
 /**
  * Small translation layer for the Inertia pages.
  *
- * The server shares the active locale, the text direction and the whole
- * translation tree (lang/{locale}/app.php) as Inertia props, so the browser
- * never needs a second request and the PHP and Vue sides read the same keys.
+ * The server shares every language it supports, keyed by locale
+ * (`translations.en`, `translations.ar`), plus the active `locale` and the
+ * text `direction`. Switching language is therefore pure client state: the
+ * reactive `locale` below changes and the whole tree re-renders in the same
+ * tick, with no visit and no page refresh. The session is updated in the
+ * background so the next full page load starts in the same language.
  *
  *   const { t, tp, money, date } = useI18n();
  *   t('nav.pitches')                        -> "Pitches" / "الملاعب"
@@ -17,6 +21,19 @@ import { usePage } from '@inertiajs/vue3';
  * Numbers and dates go through Intl with the Arabic (Egypt) locale pinned to
  * Latin digits, which is how Egyptian sites show prices and clock times.
  */
+
+export const SUPPORTED_LOCALES = ['en', 'ar'];
+
+/** The active language, shared by every component on the page. */
+const state = reactive({ locale: 'en' });
+
+/**
+ * A page that loads while the switch request is still in flight carries the
+ * old locale in its props. Ignore the server for that moment instead of
+ * flipping the UI back under the user.
+ */
+const SYNC_GUARD_MS = 5000;
+let syncGuardUntil = 0;
 
 const formatterCache = new Map();
 
@@ -29,6 +46,92 @@ function cached(key, factory) {
 
 export function intlLocale(locale) {
     return locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+}
+
+export function isSupported(locale) {
+    return SUPPORTED_LOCALES.includes(locale);
+}
+
+export function directionOf(locale) {
+    return locale === 'ar' ? 'rtl' : 'ltr';
+}
+
+export function activeLocale() {
+    return state.locale;
+}
+
+/**
+ * Mirror the locale onto <html>, which is what the stylesheet keys on
+ * ([dir='rtl'] rules for direction, spacing, letter-spacing and the Arabic
+ * font metrics). The Blade layout sets the same attributes on first paint.
+ */
+export function applyDocumentLocale(locale) {
+    if (typeof document === 'undefined') {
+        return;
+    }
+
+    const root = document.documentElement;
+    const dir = directionOf(locale);
+
+    if (root.getAttribute('lang') !== locale) {
+        root.setAttribute('lang', locale);
+    }
+
+    if (root.getAttribute('dir') !== dir) {
+        root.setAttribute('dir', dir);
+    }
+
+    if (root.dataset.locale !== locale) {
+        root.dataset.locale = locale;
+    }
+}
+
+function persistLocale(url) {
+    return axios.post(url, {}, { headers: { Accept: 'application/json' } });
+}
+
+/**
+ * Switch the interface language.
+ *
+ * Everything visible changes immediately. With `persistUrl` the choice is
+ * also written to the session in the background; if that request fails the
+ * UI falls back to the language the server still has, rather than showing one
+ * language and reloading into another.
+ */
+export function setLocale(locale, { persistUrl = null } = {}) {
+    if (!isSupported(locale)) {
+        return;
+    }
+
+    const previous = state.locale;
+
+    state.locale = locale;
+    applyDocumentLocale(locale);
+
+    if (!persistUrl) {
+        return;
+    }
+
+    syncGuardUntil = Date.now() + SYNC_GUARD_MS;
+
+    persistLocale(persistUrl).catch(() => {
+        syncGuardUntil = 0;
+        state.locale = previous;
+        applyDocumentLocale(previous);
+    });
+}
+
+/** Re-sync with the locale the server rendered, after an Inertia visit. */
+export function syncLocaleFromServer(locale) {
+    if (!isSupported(locale)) {
+        return;
+    }
+
+    if (Date.now() < syncGuardUntil && locale !== state.locale) {
+        return;
+    }
+
+    setLocale(locale);
 }
 
 function lookup(tree, key) {
@@ -120,9 +223,20 @@ export function formatPercent(ratio, locale = 'en', digits = 0) {
 export function useI18n() {
     const page = usePage();
 
-    const locale = computed(() => page.props.locale ?? 'en');
-    const dir = computed(() => page.props.direction ?? (locale.value === 'ar' ? 'rtl' : 'ltr'));
-    const messages = computed(() => page.props.translations ?? {});
+    const locale = computed(() => state.locale);
+    const dir = computed(() => directionOf(state.locale));
+
+    // Both trees travel with every response, so a switch needs no request.
+    // The flat fallback keeps an older single-locale payload readable.
+    const messages = computed(() => {
+        const trees = page.props.translations ?? {};
+
+        if (trees[state.locale]) {
+            return trees[state.locale];
+        }
+
+        return page.props.locale === state.locale ? trees : {};
+    });
 
     const t = (key, replace = {}) => translate(messages.value, locale.value, key, replace);
     const tp = (key, count, replace = {}) =>

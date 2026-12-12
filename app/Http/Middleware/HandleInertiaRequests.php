@@ -25,9 +25,10 @@ class HandleInertiaRequests extends Middleware
     /**
      * Define the props that are shared by default.
      *
-     * `translations` carries the whole lang/{locale}/app.php tree, so every
-     * page can translate without an extra request; `direction` keeps the Vue
-     * side in step with the dir attribute the Blade layout renders.
+     * `translations` carries every supported language's lang/{locale}/app.php
+     * tree keyed by locale, so the switcher can re-render the page without a
+     * request; `direction` keeps the Vue side in step with the dir attribute
+     * the Blade layout renders.
      *
      * @return array<string, mixed>
      */
@@ -39,11 +40,17 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'locale' => fn () => app()->getLocale(),
+            'locales' => fn () => SetLocale::SUPPORTED,
             'direction' => fn () => app()->getLocale() === 'ar' ? 'rtl' : 'ltr',
             'translations' => function (): array {
-                $messages = trans('app');
+                $trees = [];
 
-                return is_array($messages) ? $messages : [];
+                foreach (SetLocale::SUPPORTED as $locale) {
+                    $messages = trans('app', [], $locale);
+                    $trees[$locale] = is_array($messages) ? $messages : [];
+                }
+
+                return $trees;
             },
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

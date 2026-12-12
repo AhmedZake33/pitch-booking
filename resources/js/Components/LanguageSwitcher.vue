@@ -1,6 +1,5 @@
 <script setup>
-import { router } from '@inertiajs/vue3';
-import { useI18n } from '@/i18n';
+import { setLocale, useI18n } from '@/i18n';
 
 const props = defineProps({
     tone: {
@@ -21,9 +20,10 @@ function choose(value) {
         return;
     }
 
-    // POST to /language/{locale}; the server stores the choice in the session
-    // and redirects back, so the same page re-renders in the new direction.
-    router.post(route('language.update', value), {}, { preserveScroll: true });
+    // Instant: the shared locale flips here, so every string, the text
+    // direction and the RTL-only styling update in this render pass. The
+    // session is saved in the background for the next full page load.
+    setLocale(value, { persistUrl: route('language.update', value) });
 }
 </script>
 
